@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>شهد أم خدود</title>
+    
+    <!-- أيقونات الموقع والتطبيق -->
+    <link rel="icon" type="image/png" href="https://www.dropbox.com/scl/fi/1gvkm1yr2cibaexfhd7xv/IMG_9426.PNG?rlkey=dwlpmploec6843f7aaook5flu&st=k1t7kedj&raw=1">
+    <link rel="shortcut icon" href="https://www.dropbox.com/scl/fi/1gvkm1yr2cibaexfhd7xv/IMG_9426.PNG?rlkey=dwlpmploec6843f7aaook5flu&st=k1t7kedj&raw=1">
+    <link rel="apple-touch-icon" href="https://www.dropbox.com/scl/fi/1gvkm1yr2cibaexfhd7xv/IMG_9426.PNG?rlkey=dwlpmploec6843f7aaook5flu&st=k1t7kedj&raw=1">
+    
+    <!-- إعدادات إضافية للموبايل -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="شهد أم خدود">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#87CEEB">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* يمنع التمرير تماماً */
+            position: fixed; /* يثبت الصفحة لمنع الحركة في iOS */
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* واجهة المستخدم */
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            padding-top: max(20px, env(safe-area-inset-top)); /* دعم النوتش في الآيفون */
+            z-index: 10;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: auto;
+        }
+
+        .score-board {
+            font-size: 24px;
+            color: #fff;
+            background-color: rgba(255, 105, 180, 0.8);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .sound-btn {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .sound-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* شاشات البداية والنهاية */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            text-align: center;
+            pointer-events: auto;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 {
+            color: #FF1493;
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #fff, 4px 4px 0px rgba(0,0,0,0.1);
+            animation: bounce 2s infinite;
+        }
+
+        p {
+            color: #555;
+            font-size: 18px;
+            margin-bottom: 30px;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #FF69B4, #FF1493);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 24px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4);
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(255, 20, 147, 0.4);
+        }
+
+        .controls-hint {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        .icon {
+            font-size: 30px;
+            margin: 0 5px;
+        }
+
+        /* تحسينات للشاشات الصغيرة */
+        @media (max-width: 400px) {
+            h1 { font-size: 36px; }
+            p { font-size: 16px; }
+            .btn { padding: 12px 30px; font-size: 20px; }
+            .score-board { font-size: 18px; padding: 8px 15px; }
+            .sound-btn { width: 40px; height: 40px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- واجهة النقاط -->
+        <div class="ui-layer">
+            <div class="top-bar">
+                <div class="score-board">النتيجة: <span id="score">0</span></div>
+                <button class="sound-btn" onclick="toggleSound()" id="soundIcon">🔊</button>
+            </div>
+        </div>
+
+        <!-- شاشة البداية -->
+        <div id="startScreen" class="screen">
+            <h1>شهد أم خدود</h1>
+            <p>ساعدي "شهد" لتجمع الحلويات وتجعل خدودها سعيدة!<br>تجنبي الليمون الحامض والأشياء الحزينة.</p>
+            <div style="margin-bottom: 20px;">
+                <span class="icon">🍩</span>
+                <span class="icon">🍰</span>
+                <span class="icon">🍭</span>
+            </div>
+            <button class="btn" onclick="startGame()">ابدأ اللعب</button>
+            <div class="controls-hint">حرك الماوس أو المس الشاشة للتحرك</div>
+        </div>
+
+        <!-- شاشة الخسارة -->
+        <div id="gameOverScreen" class="screen hidden">
+            <h1 style="color: #555;">انتهت اللعبة!</h1>
+            <p>جمعتِ <span id="finalScore" style="color: #FF1493; font-weight: bold;">0</span> قطعة حلوى.</p>
+            <p id="highScoreText">أفضل نتيجة: 0</p>
+            <button class="btn" onclick="resetGame()">لعب مرة أخرى</button>
+        </div>
+    </div>
+
+    <script>
+        // إعداد الـ Canvas
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+        
+        // متغيرات اللعبة
+        let score = 0;
+        let highScore = localStorage.getItem('shahd_highscore') || 0;
+        let gameRunning = false;
+        let frames = 0;
+        
+        // ========================
+        // نظام الصوت (MP3 مباشر مع دعم الموبايل)
+        // ========================
+        let isMuted = false;
+        let audioContext = null;
+        let audioUnlocked = false;
+        
+        // الموسيقى الخلفية
+        const bgmUrl = "https://www.dropbox.com/scl/fi/pt4gkxlpzscdiyi9vwz58/Orange-Cat-Lofi-1-Hour-Cafe-Song-Stream-cafe-cute-relaxing-music-Make-Your-Day-Better-Uvpe1859tO8.mp3?rlkey=6doxz8jd5n65d67njm0mruo28&st=5li1pnp2&dl=1";
+        const bgmAudio = new Audio(bgmUrl);
+        bgmAudio.loop = true;
+        // ملاحظة: iOS يتجاهل ضبط volume برمجياً (يعتمد على أزرار الهاتف)
+        bgmAudio.volume = 0.4; 
+
+        // تهيئة سياق الصوت (للمؤثرات الصوتية)
+        function initAudio() {
+            if (!audioContext) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContext();
+            }
+        }
+
+        // دالة خاصة لفتح الصوت على الموبايل (User Interaction)
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            
+            initAudio();
+            
+            // محاولة تفعيل AudioContext بلمسة خفيفة
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    audioUnlocked = true;
+                });
+            } else {
+                audioUnlocked = true;
+            }
+
+            // تشغيل وإيقاف سريع للموسيقى لـ "تسخين" المشغل على iOS
+            if (!gameRunning) {
+                bgmAudio.play().then(() => {
+                    bgmAudio.pause();
+                    bgmAudio.currentTime = 0;
+                }).catch(e => {});
+            }
+        }
+
+        // إضافة مستمعين لفتح الصوت عند أول لمسة
+        document.body.addEventListener('touchstart', unlockAudio, { once: true });
+        document.body.addEventListener('click', unlockAudio, { once: true });
+
+        // --- المؤثرات الصوتية (Web Audio API) ---
+        function playCollectSound() {
+            if (isMuted || !audioContext) return;
+            if (audioContext.state === 'suspended') audioContext.resume();
+
+            const osc = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500, audioContext.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1000, audioContext.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.1);
+        }
+
+        function playGameOverSound() {
+            if (isMuted || !audioContext) return;
+            if (audioContext.state === 'suspended') audioContext.resume();
+
+            const osc = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(300, audioContext.currentTime);
+            osc.frequency.linearRampToValueAtTime(50, audioContext.currentTime + 0.5);
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.5);
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('soundIcon');
+            
+            if (isMuted) {
+                btn.innerText = '🔇';
+                bgmAudio.pause();
+                if(audioContext) audioContext.suspend();
+            } else {
+                btn.innerText = '🔊';
+                unlockAudio(); // تأكيد الفتح
+                
+                if(gameRunning) {
+                    bgmAudio.play().catch(e => console.log("Audio play failed:", e));
+                }
+            }
+        }
+
+        // ========================
+        // إعدادات الشاشة والإدخال (High DPI Support)
+        // ========================
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            
+            // استخدام window.innerHeight بدلاً من clientHeight للتعامل مع أشرطة المتصفح المتغيرة
+            const width = document.getElementById('game-container').clientWidth;
+            const height = document.getElementById('game-container').clientHeight;
+
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            
+            ctx.scale(dpr, dpr);
+            
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const input = {
+            x: canvas.clientWidth / 2
+        };
+
+        function updateInput(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX;
+            if(e.type.includes('touch')) {
+                clientX = e.touches[0].clientX;
+            } else {
+                clientX = e.clientX;
+            }
+            input.x = clientX - rect.left;
+        }
+
+        canvas.addEventListener('mousemove', updateInput);
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); updateInput(e); }, {passive: false});
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); updateInput(e); }, {passive: false});
+
+        // ========================
+        // تعريف الفئات (Classes)
+        // ========================
+        class Player {
+            constructor() {
+                this.radius = 45; 
+                this.x = canvas.clientWidth / 2;
+                this.y = canvas.clientHeight - 80;
+                this.angle = 0;
+                
+                this.imageLoaded = false;
+                this.image = new Image();
+                this.image.src = "https://www.dropbox.com/scl/fi/1gvkm1yr2cibaexfhd7xv/IMG_9426.PNG?rlkey=dwlpmploec6843f7aaook5flu&st=3hwjk6w1&raw=1";
+                
+                this.image.onload = () => { this.imageLoaded = true; };
+                this.image.onerror = () => { this.imageLoaded = false; };
+            }
+
+            update() {
+                const width = canvas.clientWidth;
+                const height = canvas.clientHeight;
+
+                // تحديث الموقع العمودي في حال تغير حجم الشاشة
+                this.y = height - 80;
+
+                const dx = input.x - this.x;
+                this.x += dx * 0.15;
+                if (this.x < this.radius) this.x = this.radius;
+                if (this.x > width - this.radius) this.x = width - this.radius;
+                
+                this.angle = dx * 0.005;
+                if (this.angle > 0.3) this.angle = 0.3;
+                if (this.angle < -0.3) this.angle = -0.3;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                
+                if (this.imageLoaded) {
+                    if (this.image.naturalWidth > 0) {
+                        ctx.drawImage(this.image, -this.radius, -this.radius, this.radius * 2, this.radius * 2);
+                    } else {
+                        this.drawFallbackCharacter();
+                    }
+                } else {
+                    this.drawFallbackCharacter();
+                }
+
+                ctx.restore();
+            }
+
+            drawFallbackCharacter() {
+                const r = this.radius - 10; 
+                ctx.fillStyle = '#3E2723';
+                ctx.beginPath(); ctx.arc(-30, -10, 20, 0, Math.PI * 2); ctx.arc(30, -10, 20, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FFE0BD';
+                ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#D7CCC8'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#3E2723';
+                ctx.beginPath(); ctx.moveTo(-30, -15); ctx.quadraticCurveTo(0, -35, 30, -15); ctx.quadraticCurveTo(0, -10, -30, -15); ctx.fill();
+                ctx.fillStyle = '#333';
+                ctx.beginPath(); ctx.ellipse(-12, -5, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(12, -5, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = `rgba(255, 105, 180, 0.6)`;
+                ctx.beginPath(); ctx.arc(-18, 8, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(18, 8, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath(); ctx.arc(-20, 5, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(16, 5, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#D81B60'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.arc(0, 10, 8, 0, Math.PI, false); ctx.stroke();
+            }
+        }
+
+        const ITEM_TYPES = {
+            GOOD: [
+                { emoji: '🍩', score: 10, color: '#E91E63' },
+                { emoji: '🍰', score: 20, color: '#9C27B0' },
+                { emoji: '🍭', score: 15, color: '#FF9800' },
+                { emoji: '🍫', score: 10, color: '#795548' },
+                { emoji: '🍬', score: 5, color: '#2196F3' }
+            ],
+            BAD: [
+                { emoji: '🍋', score: -10, color: '#CDDC39' },
+                { emoji: '🥦', score: -5, color: '#4CAF50' },
+                { emoji: '🌵', score: -20, color: '#1B5E20' },
+            ]
+        };
+
+        class FallingItem {
+            constructor() {
+                this.r = 20;
+                this.x = Math.random() * (canvas.clientWidth - this.r * 2) + this.r;
+                this.y = -this.r;
+                this.speed = (Math.random() * 2 + 2) + (score / 100); 
+                if (this.speed > 8) this.speed = 8;
+                const isBad = Math.random() < 0.25;
+                const typeList = isBad ? ITEM_TYPES.BAD : ITEM_TYPES.GOOD;
+                const typeData = typeList[Math.floor(Math.random() * typeList.length)];
+                this.emoji = typeData.emoji;
+                this.value = isBad ? 'bad' : 'good';
+                this.color = typeData.color;
+            }
+            update() { this.y += this.speed; }
+            draw() {
+                ctx.font = '35px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.emoji, this.x, this.y);
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = Math.random() * 4 - 2;
+                this.speedY = Math.random() * 4 - 2;
+                this.color = color;
+                this.alpha = 1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.alpha -= 0.03;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Cloud {
+            constructor() {
+                this.x = Math.random() * canvas.clientWidth;
+                this.y = Math.random() * canvas.clientHeight;
+                this.speed = Math.random() * 0.5 + 0.1;
+                this.size = Math.random() * 0.5 + 0.5;
+            }
+            update() {
+                this.y += this.speed;
+                if(this.y > canvas.clientHeight + 50) {
+                    this.y = -50;
+                    this.x = Math.random() * canvas.clientWidth;
+                }
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 30 * this.size, 0, Math.PI * 2);
+                ctx.arc(this.x + 25 * this.size, this.y - 10 * this.size, 35 * this.size, 0, Math.PI * 2);
+                ctx.arc(this.x + 50 * this.size, this.y, 30 * this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // ========================
+        // منطق اللعبة
+        // ========================
+        const playerGame = new Player();
+        let items = [];
+        let particles = [];
+        let clouds = [];
+        for(let i=0; i<5; i++) clouds.push(new Cloud());
+
+        function spawnItems() {
+            let spawnRate = 60;
+            if(score > 50) spawnRate = 50;
+            if(score > 100) spawnRate = 40;
+            if(score > 200) spawnRate = 30;
+            if (frames % spawnRate === 0) items.push(new FallingItem());
+        }
+
+        function createExplosion(x, y, color) {
+            for(let i=0; i<8; i++) particles.push(new Particle(x, y, color));
+        }
+
+        function checkCollisions() {
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+                const dx = playerGame.x - item.x;
+                const dy = playerGame.y - item.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < playerGame.radius + item.r) {
+                    if (item.value === 'good') {
+                        score += 10;
+                        createExplosion(item.x, item.y, item.color);
+                        playCollectSound(); 
+                    } else {
+                        gameOver();
+                    }
+                    items.splice(i, 1);
+                    i--;
+                    document.getElementById('score').innerText = score;
+                } else if (item.y > canvas.clientHeight + 20) {
+                    items.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function animate() {
+            if (!gameRunning) return;
+            ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+            frames++;
+            clouds.forEach(cloud => { cloud.update(); cloud.draw(); });
+            playerGame.update();
+            playerGame.draw();
+            spawnItems();
+            items.forEach(item => { item.update(); item.draw(); });
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if(p.alpha <= 0) particles.splice(index, 1);
+            });
+            checkCollisions();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // ========================
+        // التحكم في حالة اللعبة
+        // ========================
+        function startGame() {
+            // محاولة تفعيل الصوت مباشرة من زر البدء (User Gesture)
+            unlockAudio();
+            
+            // تشغيل الموسيقى بشكل صريح
+            if (!isMuted) {
+                bgmAudio.play().catch(e => console.log("Audio play failed:", e));
+            }
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            
+            score = 0;
+            frames = 0;
+            items = [];
+            particles = [];
+            document.getElementById('score').innerText = '0';
+            
+            resizeCanvas(); // التأكد من المقاسات الصحيحة
+            playerGame.x = canvas.clientWidth / 2;
+            input.x = canvas.clientWidth / 2;
+            
+            gameRunning = true;
+            animate();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            
+            bgmAudio.pause();
+            bgmAudio.currentTime = 0;
+            
+            playGameOverSound();
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('shahd_highscore', highScore);
+            }
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('highScoreText').innerText = "أفضل نتيجة: " + highScore;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+        }
+
+        function resetGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
